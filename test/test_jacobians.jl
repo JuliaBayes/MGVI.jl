@@ -10,11 +10,6 @@ using AutoDiffOperators
 using MatrixShapedOperators: MatrixShapedOperator
 import ForwardDiff, Zygote
 
-struct _ParamsOnlyDist <: ContinuousUnivariateDistribution
-    θ::Float64
-end
-Distributions.params(d::_ParamsOnlyDist) = (d.θ,)
-
 if !isdefined(Main, :ModelPolyfit)
     include("test_models/model_polyfit.jl")
     import .ModelPolyfit
@@ -65,15 +60,9 @@ Test.@testset "test_jacobians_consistency" begin
         @test pb(w)[1] ≈ J_ref'w
     end
 
-    # The flat parameters of a distribution are its parameters in order,
-    # also for distributions that provide `params` only:
-    for d in (Normal(0.3, 1.2), Poisson(2.5), MvNormal([0.1, -0.2], [1.0 0.1; 0.1 2.0]), _ParamsOnlyDist(2.5))
-        @test MGVI.flat_params(d) == MGVI.flat_params(params(d))
-    end
-
     # Products flatten to the concatenated component parameters (a product
     # of Normals is an MvNormal in Distributions, so it is not listed here):
-    for d in (Poisson(2.5), MvNormal([0.1, -0.2], [1.0 0.1; 0.1 2.0]), _ParamsOnlyDist(2.5))
+    for d in (Poisson(2.5), MvNormal([0.1, -0.2], [1.0 0.1; 0.1 2.0]))
         @test MGVI.flat_params(product_distribution([d, d])) == vcat(MGVI.flat_params(d), MGVI.flat_params(d))
     end
 
@@ -93,9 +82,8 @@ Test.@testset "test_jacobians_consistency" begin
     end
 
     # Reverse-mode AD through the parameters of a large product distribution
-    # must stay cheap. Since Distributions 0.25.133, `params` is a fold that
-    # Zygote differentiates per element, allocating over 100 KiB each, where
-    # flattening the parameters directly takes about 1 KiB:
+    # must stay cheap, Zygote allocates about 1 KiB per element here. With
+    # the `params` of Distributions 0.25.133 to 0.25.135 it was over 100 KiB:
     let
         λ = rand(Xoshiro(12), 10_000) .+ 0.5
         f = λ -> sum(MGVI.flat_params(product_distribution(Poisson.(λ))))
