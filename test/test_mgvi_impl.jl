@@ -6,7 +6,6 @@ using MGVI
 using Random
 using LinearAlgebra
 using AutoDiffOperators
-import DistributionsAD  # required for Zygote AD through Distributions
 import LinearSolve, Zygote
 import OptimizationLBFGSB, Optim#, OptimizationOptimJL
 

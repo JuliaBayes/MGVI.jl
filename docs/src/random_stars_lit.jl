@@ -25,7 +25,6 @@ using Plots
 using ForwardDiffPullbacks
 
 import ForwardDiff, Zygote
-import DistributionsAD # provides the AD rules Zygote needs for Distributions
 using AutoDiffOperators
 
 context = MGVIContext(ADSelector(Zygote))

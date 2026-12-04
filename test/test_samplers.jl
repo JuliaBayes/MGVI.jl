@@ -10,7 +10,6 @@ using LinearAlgebra
 using Random
 using PDMats: PDiagMat
 
-import DistributionsAD  # required for Zygote AD through Distributions
 import ForwardDiff
 import LinearSolve, Zygote
 import MatrixShapedOperators

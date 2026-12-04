@@ -5,7 +5,6 @@ using MGVI
 
 using AutoDiffOperators
 using Random
-import DistributionsAD  # required for Zygote AD through Distributions
 import Zygote
 
 if !isdefined(Main, :ModelPolyfit)

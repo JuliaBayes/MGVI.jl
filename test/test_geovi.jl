@@ -10,7 +10,6 @@ using Statistics
 using ValueShapes
 using AutoDiffOperators
 using PDMats: PDiagMat, ScalMat
-import DistributionsAD  # required for Zygote AD through Distributions
 import ForwardDiff, Zygote
 import LinearSolve
 
@@ -48,7 +47,7 @@ Test.@testset "test_euclidean_coords" begin
         @test C'C ≈ Matrix(MGVI.fisher_information(d))
     end
 
-    # Zygote-traced evaluation (TuringDiagMvNormal path) matches the primal:
+    # Zygote-traced evaluation matches the primal:
     let
         model = ModelPolyfit.model
         p = ModelPolyfit.true_params
