@@ -3,20 +3,18 @@
 
 const DiagMatLike{T} = Union{Diagonal{T}, PDiagMat{T}}
 
-# get_diagonal is only defined for diagonal matrices, unlike LinearAlgebra.diag:
-get_diagonal(A::DiagMatLike) = diag(A)
+# get_diagonal is only defined for diagonal matrices, unlike LinearAlgebra.diag.
+# PDMats matrices are accessed via their fields here and in without_chol, so
+# that reverse-mode AD yields the structural tangents their constructors need:
+get_diagonal(A::Diagonal) = diag(A)
+get_diagonal(A::PDiagMat) = A.diag
 
 
 without_chol(A::AbstractMatrix) = A
 without_chol(A::PDMat) = A.mat
-without_chol(A::PDiagMat) = Diagonal(diag(A))
+without_chol(A::PDiagMat) = Diagonal(get_diagonal(A))
 without_chol(A::PDSparseMat) = A.mat
 without_chol(A::ScalMat) = Diagonal(Fill(A.value, A.dim))
-
-without_chol_pullback(thunked_Δy) = (NoTangent(), thunked_Δy)
-function ChainRulesCore.rrule(::typeof(without_chol), A::AbstractMatrix)
-    return without_chol(A), without_chol_pullback
-end
 
 
 
