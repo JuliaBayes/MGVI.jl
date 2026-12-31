@@ -41,10 +41,6 @@ function flat_params(d::Distribution)
     flat_params(params(d))
 end
 
-function flat_params(ntd::NamedTupleDist)
-    flat_params(values(ntd))
-end
-
 # Flatten the components via their own `flat_params` methods, so that
 # package extensions apply to them as well:
 flat_params(dp::Distributions.Product) = flat_params(dp.v)

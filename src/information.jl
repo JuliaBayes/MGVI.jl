@@ -108,8 +108,6 @@ fisher_information(dist::Product) = blockdiag_operator(fisher_information.(dist.
 fisher_information(dist::Distributions.ProductDistribution) =
     blockdiag_operator(fisher_information.(vec(dist.dists)))
 
-fisher_information(d::NamedTupleDist) = blockdiag_operator(map(fisher_information, values(d))...)
-
 
 """
     MGVI.euclidean_coords(d::Distributions.Distribution)
@@ -157,5 +155,3 @@ euclidean_coords(d::Product) = _flatten_vec_of_vec(map(euclidean_coords, d.v))
 
 euclidean_coords(d::Distributions.ProductDistribution) =
     _flatten_vec_of_vec(map(euclidean_coords, vec(d.dists)))
-
-euclidean_coords(d::NamedTupleDist) = vcat(map(euclidean_coords, values(d))...)

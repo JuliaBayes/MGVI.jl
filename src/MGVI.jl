@@ -30,7 +30,6 @@ using PDMats
 using PositiveFactorizations
 import PSIS
 using StaticArrays
-using ValueShapes
 using DocStringExtensions
 
 import LinearSolve
