@@ -25,7 +25,7 @@ Test.@testset "test_pareto_diagnostic" begin
     model = ModelPolyfit.model
     center = ModelPolyfit.starting_point
     rng = Xoshiro(145)
-    data = rand(rng, model(ModelPolyfit.true_params), 1)[1]
+    data = rand(rng, model(ModelPolyfit.true_params))
 
     config = MGVIConfig(optimizer = MGVI.NewtonCG())
     result = nothing

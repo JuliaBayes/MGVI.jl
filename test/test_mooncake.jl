@@ -21,7 +21,7 @@ Test.@testset "test_mgvi_step_mooncake" begin
     model = ModelPolyfit.model
     center = ModelPolyfit.starting_point
     rng = Xoshiro(145)
-    data = rand(rng, model(ModelPolyfit.true_params), 1)[1]
+    data = rand(rng, model(ModelPolyfit.true_params))
 
     config = MGVIConfig(optimizer = MGVI.NewtonCG())
     result, center = mgvi_step(model, data, 3, center, config, context)
@@ -38,7 +38,7 @@ Test.@testset "test_mgvi_prepared_step_mooncake" begin
     model = ModelPolyfit.model
     center = ModelPolyfit.starting_point
     rng = Xoshiro(145)
-    data = rand(rng, model(ModelPolyfit.true_params), 1)[1]
+    data = rand(rng, model(ModelPolyfit.true_params))
 
     config = MGVIConfig(
         optimizer = MGVI.NewtonCG(linesearcher = MGVI.BacktrackingLineSearch())
@@ -63,7 +63,7 @@ Test.@testset "test_geovi_prepared_step_mooncake" begin
     model = ModelPolyfit.model
     center = ModelPolyfit.starting_point
     rng = Xoshiro(145)
-    data = rand(rng, model(ModelPolyfit.true_params), 1)[1]
+    data = rand(rng, model(ModelPolyfit.true_params))
 
     config = GeoVIConfig(
         optimizer = MGVI.NewtonCG(linesearcher = MGVI.BacktrackingLineSearch()),

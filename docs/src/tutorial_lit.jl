@@ -8,7 +8,7 @@ using MGVI
 #
 using Distributions
 using Random
-using ValueShapes
+using MeasureBase: productmeasure
 using LinearAlgebra
 
 import Zygote
@@ -16,9 +16,9 @@ using AutoDiffOperators
 using LinearSolve: KrylovJL_CG
 
 # We want to fit a 3-degree polynomial using two data sets (`a` and `b`). MGVI requires a model
-# expressed as a function of the model parameters and returning an instance of the Distribution.
+# expressed as a function of the model parameters that returns a distribution or a measure.
 # In this example, since we have two sets of independent measurements, we express them as
-# ValueShapes.NamedTupleDist.
+# a product measure over a named tuple, using `MeasureBase.productmeasure`.
 #
 #
 # We assume errors are normally distributed with unknown covariance, which has to be learned as well.
@@ -36,8 +36,7 @@ end
 function model(p)
     dist1 = product_distribution(Normal.(_mean(_x1_grid, p), p[5]^2*60))
     dist2 = product_distribution(Normal.(_mean(_x2_grid, p), p[5]^2*60))
-    NamedTupleDist(a=dist1,
-                   b=dist2)
+    productmeasure((a=dist1, b=dist2))
 end
 # Here we define the ground truth of the parameters, as well as an initial guess.
 
@@ -67,7 +66,7 @@ rng = MersenneTwister(157);
 
 # We draw data directly from the model, using the true parameter values:
 
-data = rand(rng, model(true_params), 1)[1];
+data = rand(rng, model(true_params));
 #-
 function _mean(x::Vector)
     _mean(_common_grid, x)
