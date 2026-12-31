@@ -5,6 +5,7 @@ using MGVI
 
 using AutoDiffOperators
 using Distributions
+using HeterogeneousComputing: GenContext
 using HypothesisTests
 using LinearAlgebra
 using Random
@@ -85,6 +86,21 @@ Test.@testset "rectangular fisher factor" begin
     s = MGVI.ResidualSampler(identity, zeros(2), LinearSolve.KrylovJL_CG(), (;), ℐ, J, context)
     Δξ = MGVI.sample_residuals(s)
     Test.@test Δξ isa AbstractVector{<:Real} && length(Δξ) == 2 && all(isfinite, Δξ)
+end
+
+
+Test.@testset "seeded context with threaded solves" begin
+    # The iterative sampler solves in threads, but must not draw from the
+    # random number generator of the context there, which need not be
+    # thread-safe:
+    model = ModelPolyfit.model
+    true_params = ModelPolyfit.true_params
+    smpls = map(1:2) do _
+        context = MGVIContext(GenContext(Xoshiro(159)), ADSelector(ForwardDiff))
+        rs = MGVI.ResidualSampler(model, true_params, LinearSolve.KrylovJL_CG(), context)
+        MGVI.sample_residuals(rs, 40)
+    end
+    Test.@test smpls[1] == smpls[2]
 end
 
 
