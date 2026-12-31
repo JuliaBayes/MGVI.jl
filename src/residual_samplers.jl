@@ -88,34 +88,43 @@ function ResidualSampler(
 end
 
 
-function sample_residuals(s::ResidualSampler{<:Any,<:AbstractVector{<:Real},<:Any})
+# Noise for one residual sample, its covariance is the estimated inverse
+# covariance of the residuals:
+function _residual_noise(s::ResidualSampler)
     genctx = s.context.gen
-
-    ℐ_λ = s.λ_information
     dλ_dθ = s.jac_dλ_dθ
-    n_θ = size(dλ_dθ, 2)
-    F_λ = rowgram_factor(ℐ_λ)
-    Σ⁻¹_θ_est = rowgram_operator(dλ_dθ' * F_λ) + 𝟙
+    F_λ = rowgram_factor(s.λ_information)
 
     # The generalized Cholesky factor of the Fisher information may be
     # rectangular, the metric noise lives in its column space:
     sample_n = randn(genctx, size(F_λ, 2))
-    sample_eta = randn(genctx, n_θ)
-    Δφ = dλ_dθ' * (F_λ * sample_n) + sample_eta
+    sample_eta = randn(genctx, size(dλ_dθ, 2))
+    return dλ_dθ' * (F_λ * sample_n) + sample_eta
+end
+
+function _solve_residual(s::ResidualSampler, Δφ::AbstractVector{<:Real})
+    dλ_dθ = s.jac_dλ_dθ
+    n_θ = size(dλ_dθ, 2)
+    Σ⁻¹_θ_est = rowgram_operator(dλ_dθ' * rowgram_factor(s.λ_information)) + 𝟙
 
     prob = LinearProblem{false}(Σ⁻¹_θ_est, Δφ)
     # LinearSolve's default maxiters (== n_θ) leaves iterative solvers
     # unconverged in floating point on ill-conditioned systems:
     sol = solve(prob, s.linear_solver; maxiters = 4 * n_θ, s.linear_solver_opts...)
-    Δξ = sol.u
-    return Δξ
+    return sol.u
 end
 
+sample_residuals(s::ResidualSampler{<:Any,<:AbstractVector{<:Real},<:Any}) =
+    _solve_residual(s, _residual_noise(s))
+
 function sample_residuals(s::ResidualSampler, n::Integer)
+    # The random number generator of the context need not be thread-safe,
+    # so all draws happen before the threaded solves:
+    noise = [_residual_noise(s) for _ in 1:n]
     m = size(s.jac_dλ_dθ, 2)
     A = allocate_array(s.context.gen, (m, n))
-    Base.Threads.@threads for i in 1:size(A,2)
-        view(A, :, i) .= sample_residuals(s)
+    Base.Threads.@threads for i in 1:n
+        view(A, :, i) .= _solve_residual(s, noise[i])
     end
     return A
 end
