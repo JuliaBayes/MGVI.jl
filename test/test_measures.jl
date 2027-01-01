@@ -86,6 +86,9 @@ Test.@testset "test_measures" begin
         F = Matrix(MGVI.rowgram_factor(MGVI.fisher_information(model(p))))
         @test F * F' ≈ _fisher_matrix(model(p))
 
+        m32 = asmeasure(Normal(0.3f0, 0.7f0))^4
+        @test eltype(_fisher_matrix(m32)) == eltype(MGVI.euclidean_coords(m32)) == Float32
+
         # The Fisher geometry of the exponential distribution is flat:
         d = asmeasure(Exponential(0.8))^(2, 3)
         C = ForwardDiff.jacobian(θ -> MGVI.euclidean_coords(asmeasure(Exponential(θ[1]))^(2, 3)), [0.8])

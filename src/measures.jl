@@ -43,4 +43,7 @@ flat_params(m::PowerMeasure) = flat_params(pwr_base(m))
 
 fisher_information(m::PowerMeasure) = _n_copies(m) * fisher_information(pwr_base(m))
 
-euclidean_coords(m::PowerMeasure) = sqrt(_n_copies(m)) * euclidean_coords(pwr_base(m))
+function euclidean_coords(m::PowerMeasure)
+    coords = euclidean_coords(pwr_base(m))
+    sqrt(convert(float(eltype(coords)), _n_copies(m))) * coords
+end
