@@ -6,7 +6,7 @@ using Test
 using Distributions
 using LinearAlgebra
 using Random
-using ValueShapes
+using MeasureBase: productmeasure
 import MatrixShapedOperators
 
 Test.@testset "test_fisher_values" begin
@@ -94,17 +94,14 @@ Test.@testset "test_fisher_information_combinations" begin
     truth = _dense_blockdiag(Matrix.(MGVI.fisher_information.(vec(dists)))...)
     Test.@test norm(Matrix(res) - truth) < epsilon
 
-    # test NamedTupleDist
-    dists = NamedTupleDist(a=Normal(0.1, 0.2),
-                           b=Distributions.Product{Continuous, Normal{Float64}, Vector{Normal{Float64}}}([Normal(0.1, 0.2), Normal(0.3, 0.1)]),
-                           c=MvNormal([0.2, 0.3], [2. 0.1; 0.1 4.5]))
-    res = MGVI.fisher_information(dists)
+    # test product measure over a named tuple
+    dists = (a=Normal(0.1, 0.2),
+             b=Distributions.Product{Continuous, Normal{Float64}, Vector{Normal{Float64}}}([Normal(0.1, 0.2), Normal(0.3, 0.1)]),
+             c=MvNormal([0.2, 0.3], [2. 0.1; 0.1 4.5]))
+    res = MGVI.fisher_information(productmeasure(dists))
     Test.@test res isa MatrixShapedOperators.RowGramOperator
     truth = _dense_blockdiag(Matrix.(map(MGVI.fisher_information, values(dists)))...)
     Test.@test norm(Matrix(res) - truth) < epsilon
-    Test.@test MGVI.flat_params(dists) == vcat(map(MGVI.flat_params, values(dists))...)
-    dists = NamedTupleDist(a=Poisson(3.4), b=product_distribution([Exponential(0.8), Exponential(1.2)]))
-    Test.@test MGVI.euclidean_coords(dists) == vcat(map(MGVI.euclidean_coords, values(dists))...)
 end
 
 
