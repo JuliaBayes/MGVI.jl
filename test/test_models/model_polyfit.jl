@@ -4,7 +4,7 @@ module ModelPolyfit
 
 using Distributions
 using Random
-using ValueShapes
+using MeasureBase: productmeasure
 
 export model, true_params, starting_point
 
@@ -19,8 +19,7 @@ end
 function model(p)
     dist1 = product_distribution(Normal.(_mean(_x1_grid, p), p[5]^2*60))
     dist2 = product_distribution(Normal.(_mean(_x2_grid, p), p[5]^2*60))
-    NamedTupleDist(a=dist1,
-                   b=dist2)
+    productmeasure((a=dist1, b=dist2))
 end
 
 const true_params =  [

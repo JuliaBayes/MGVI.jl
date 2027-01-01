@@ -188,8 +188,8 @@ distribution back through a local isometry of the Fisher metric (see
 This improves the approximation for forward models with significant
 nonlinearity at the posterior's scale.
 
-Requires `MGVI.euclidean_coords` to be defined for the distribution type
-returned by `forward_model`.
+Requires `MGVI.euclidean_coords` to be defined for the type of distribution
+or measure that `forward_model` returns.
 
 Note: The prior is implicit, it is a standard (uncorrelated) multivariate
 normal distribution of the same dimensionality as `center_init`.

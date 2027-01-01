@@ -102,6 +102,9 @@ Test.@testset "test_fisher_information_combinations" begin
     Test.@test res isa MatrixShapedOperators.RowGramOperator
     truth = _dense_blockdiag(Matrix.(map(MGVI.fisher_information, values(dists)))...)
     Test.@test norm(Matrix(res) - truth) < epsilon
+    Test.@test MGVI.flat_params(dists) == vcat(map(MGVI.flat_params, values(dists))...)
+    dists = NamedTupleDist(a=Poisson(3.4), b=product_distribution([Exponential(0.8), Exponential(1.2)]))
+    Test.@test MGVI.euclidean_coords(dists) == vcat(map(MGVI.euclidean_coords, values(dists))...)
 end
 
 

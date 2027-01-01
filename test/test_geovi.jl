@@ -7,10 +7,9 @@ using Distributions
 using LinearAlgebra
 using Random
 using Statistics
-using ValueShapes
+using MeasureBase: productmeasure
 using AutoDiffOperators
 using PDMats: PDiagMat, ScalMat
-import DistributionsAD  # required for Zygote AD through Distributions
 import ForwardDiff, Zygote
 import LinearSolve
 
@@ -35,20 +34,20 @@ Test.@testset "test_euclidean_coords" begin
 
     # blockwise stacking matches fisher_information for composite distributions:
     let
-        d = NamedTupleDist(
+        d = productmeasure((
             a = Poisson(3.4),
             b = product_distribution([Exponential(0.8), Exponential(1.2)])
-        )
-        p2d = p -> NamedTupleDist(
+        ))
+        p2d = p -> productmeasure((
             a = Poisson(p[1]),
             b = product_distribution([Exponential(p[2]), Exponential(p[3])])
-        )
+        ))
         λ = collect(MGVI.flat_params(d))
         C = ForwardDiff.jacobian(p -> MGVI.euclidean_coords(p2d(p)), λ)
         @test C'C ≈ Matrix(MGVI.fisher_information(d))
     end
 
-    # Zygote-traced evaluation (TuringDiagMvNormal path) matches the primal:
+    # Zygote-traced evaluation matches the primal:
     let
         model = ModelPolyfit.model
         p = ModelPolyfit.true_params
@@ -155,7 +154,7 @@ Test.@testset "test_geovi_prepared_step" begin
         model = ModelPolyfit.model
         center = ModelPolyfit.starting_point
         rng = Xoshiro(145)
-        data = rand(rng, model(ModelPolyfit.true_params), 1)[1]
+        data = rand(rng, model(ModelPolyfit.true_params))
 
         config = GeoVIConfig(
             optimizer = MGVI.NewtonCG(linesearcher = MGVI.BacktrackingLineSearch()),
@@ -185,7 +184,7 @@ Test.@testset "test_geovi_step" begin
     center = ModelPolyfit.starting_point
 
     rng = Xoshiro(145)
-    data = rand(rng, model(true_params), 1)[1]
+    data = rand(rng, model(true_params))
 
     config = GeoVIConfig()
     first_mnlp = nothing

@@ -9,6 +9,13 @@ matrix-shaped operator `ℐ` that supports
 row-Gram operator that stores only its (generalized, possibly
 rectangular) Cholesky factor.
 
+A measure that wraps a distribution (see `MeasureBase.asmeasure`) has the
+Fisher information of that distribution. The Fisher information of a product
+measure is block-diagonal, with one block per marginal. A power measure has
+the parameters of its base measure. `MeasureBase.Dirac` and the standard
+measures (`MeasureBase.StdMeasure`) count as measures without parameters,
+also if the value of a `Dirac` depends on the model parameters.
+
 Specializations for custom distribution types must return such an
 operator, or a plain hermitian `AbstractMatrix` (which MGVI wraps). Up
 to MGVI v0.5 this API used `LinearMap`s instead. For a diagonal Fisher

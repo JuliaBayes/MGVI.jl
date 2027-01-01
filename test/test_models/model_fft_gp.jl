@@ -5,8 +5,8 @@ module ModelFFTGP
 import FFTW: fft
 import ForwardDiff
 import Random: randn, MersenneTwister
-import Distributions: Normal
-import ValueShapes: NamedTupleDist
+import Distributions: Normal, product_distribution
+import MeasureBase: productmeasure
 
 export model, true_params, starting_point
 
@@ -41,7 +41,7 @@ function _mean(ξ::Vector)
 end
 
 function model(ξ::Vector)
-    return NamedTupleDist(unnamed=Normal.(_mean(ξ), 0.4))
+    return productmeasure((unnamed=product_distribution(Normal.(_mean(ξ), 0.4)),))
 end
 
 # ξ := latent variables

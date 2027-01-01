@@ -125,6 +125,11 @@ end
 Performs one MGVI step and returns a tuple
 `(result::MGVIResult, updated_center::AbstractVector{<:Real})`.
 
+`forward_model(p)` must return the distribution of the data for the
+parameters `p`. This may be a distribution, a measure or another object that
+supports `logdensityof`, as long as `MGVI.flat_params` and
+[`MGVI.fisher_information`](@ref) are defined for it.
+
 The posterior distribution is approximated with a multivariate normal distribution.
 The covariance is approximated with the inverse Fisher information evaluated at
 `center_init`. Samples are drawn according to this covariance, which are then

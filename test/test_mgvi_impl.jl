@@ -6,7 +6,6 @@ using MGVI
 using Random
 using LinearAlgebra
 using AutoDiffOperators
-import DistributionsAD  # required for Zygote AD through Distributions
 import LinearSolve, Zygote
 import OptimizationLBFGSB, Optim#, OptimizationOptimJL
 
@@ -23,7 +22,7 @@ Test.@testset "test_mgvi_optimize_step" begin
     center = ModelPolyfit.starting_point
 
     rng = Xoshiro(145)
-    data = rand(rng, model(true_params), 1)[1]
+    data = rand(rng, model(true_params))
 
     config = MGVIConfig(
         linsolver = MGVI.MatrixInversion(),
@@ -79,7 +78,7 @@ Test.@testset "test_mgvi_prepared_step" begin
     center = ModelPolyfit.starting_point
 
     rng = Xoshiro(145)
-    data = rand(rng, model(true_params), 1)[1]
+    data = rand(rng, model(true_params))
 
     config = MGVIConfig(
         optimizer = MGVI.NewtonCG(linesearcher = MGVI.BacktrackingLineSearch())

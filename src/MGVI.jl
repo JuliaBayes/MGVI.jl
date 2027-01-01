@@ -24,6 +24,7 @@ using FillArrays
 using HeterogeneousComputing: GenContext, allocate_array, on_device
 using IrrationalConstants: log2π, sqrt2, invsqrt2
 using LineSearches
+using MeasureBase: MeasureBase, AbstractProductMeasure, PowerMeasure, marginals, pwr_base, pwr_size
 using Parameters
 using PDMats
 using PositiveFactorizations
@@ -49,6 +50,7 @@ include("util.jl")
 include("mgvi_context.jl")
 include("shapes.jl")
 include("information.jl")
+include("measures.jl")
 include("residual_samplers.jl")
 include("newtoncg.jl")
 include("mgvi_impl.jl")
