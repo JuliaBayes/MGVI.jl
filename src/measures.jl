@@ -34,6 +34,19 @@ _blockdiag_fisher(blocks::Tuple) = blockdiag_operator(blocks...)
 _blockdiag_fisher(blocks::AbstractVector) = blockdiag_operator(blocks)
 
 
+# `Dirac` and the standard measures have no parameters. Empty results with
+# `Bool` elements keep the number type of what they are combined with:
+
+const _ParameterFreeMeasure = Union{MeasureBase.Dirac,MeasureBase.StdMeasure}
+
+flat_params(::_ParameterFreeMeasure) = SVector{0,Bool}()
+
+fisher_information(::_ParameterFreeMeasure) =
+    rowgram_operator(diagonal_operator(SVector{0,Bool}()))
+
+euclidean_coords(::_ParameterFreeMeasure) = SVector{0,Bool}()
+
+
 # The independent copies of the base measure of a power measure share their
 # parameters, so their Fisher information adds up:
 

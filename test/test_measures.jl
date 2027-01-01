@@ -7,7 +7,7 @@ using Distributions
 using PDMats
 using AutoDiffOperators
 using MatrixShapedOperators: MatrixShapedOperator
-using MeasureBase: asmeasure, productmeasure
+using MeasureBase: MeasureBase, asmeasure, productmeasure
 import ForwardDiff, Zygote
 
 Test.@testset "test_measures" begin
@@ -93,5 +93,17 @@ Test.@testset "test_measures" begin
         d = asmeasure(Exponential(0.8))^(2, 3)
         C = ForwardDiff.jacobian(θ -> MGVI.euclidean_coords(asmeasure(Exponential(θ[1]))^(2, 3)), [0.8])
         @test C' * C ≈ _fisher_matrix(d)
+    end
+
+    @testset "measures without parameters" begin
+        model = p -> productmeasure((
+            a = Normal(p[1], p[2]), b = MeasureBase.Dirac(42),
+            c = MeasureBase.StdNormal(), d = MeasureBase.StdExponential()^3,
+        ))
+        p = [0.3f0, 0.7f0]
+        m = model(p)
+        test_same_parametrization(m, Normal(p...))
+        @test eltype(MGVI.flat_params(m)) == eltype(_fisher_matrix(m)) == Float32
+        test_zygote_jacobian(model, p)
     end
 end
